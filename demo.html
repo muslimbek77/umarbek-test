@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .demo-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        h2 {
+            color: #667eea;
+        }
+        .feature {
+            background: #e7f3ff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #2196F3;
+        }
+        .leaderboard-preview {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #667eea;
+            margin: 20px 0;
+        }
+        .leader-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .error-review {
+            background: #fff5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+            margin: 10px 0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-box">
+        <h1>🎉 Online Test Tizimi - Yangi Funksiyalar</h1>
+        <p>v2.0 - Yangilangan versiya</p>
+    </div>
+
+    <div class="demo-box">
+        <h2>✅ Tuzatilgan Muammolar:</h2>
+        <div class="feature">
+            <h3>1. XLSX Fayl Yuklash ✅</h3>
+            <p>❌ Oldin: Fayl yuklanganda "savollar yo'q" degan xato</p>
+            <p>✅ Endi: Fayl to'g'ri yuklanadi va savollar ko'rinadi</p>
+        </div>
+        
+        <div class="feature">
+            <h3>2. Test Ulashish 🔗</h3>
+            <p>❌ Oldin: Link ulashish imkoniyati yo'q edi</p>
+            <p>✅ Endi: Har bir test uchun "Link" tugmasi va avtomatik nusxalash</p>
+        </div>
+        
+        <div class="feature">
+            <h3>3. Natijalar Tahlili 📊</h3>
+            <p>❌ Oldin: Barcha savollar ko'rinardi (A, B, C, D)</p>
+            <p>✅ Endi: Faqat noto'g'ri javoblar va ularning to'liq matni</p>
+        </div>
+    </div>
+
+    <div class="demo-box">
+        <h2>🆕 Yangi Funksiyalar:</h2>
+        
+        <div class="feature">
+            <h3>🏆 Reyting Tizimi</h3>
+            <p><strong>Test yakunlanganida reyting jadvali ko'rinadi!</strong></p>
+            <div class="leaderboard-preview">
+                <h4 style="text-align: center; color: #667eea;">🏆 Reyting Jadvali</h4>
+                <div class="leader-item">
+                    <span>🥇 <strong>Ali Valiyev</strong></span>
+                    <span><strong>95%</strong></span>
+                </div>
+                <div class="leader-item">
+                    <span>🥈 <strong>Vali Aliyev</strong></span>
+                    <span><strong>92%</strong></span>
+                </div>
+                <div class="leader-item">
+                    <span>🥉 <strong>Siz (Sardor)</strong></span>
+                    <span><strong>90%</strong></span>
+                </div>
+                <div class="leader-item">
+                    <span>#4 <strong>Kamola Rahimova</strong></span>
+                    <span><strong>88%</strong></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feature">
+            <h3>📝 Fan/Mavzu Tanlash</h3>
+            <p>Test yaratishda:</p>
+            <ul>
+                <li>Fan/Mavzu (masalan: Matematika)</li>
+                <li>Test nomi (masalan: Algebra - 10 savol)</li>
+                <li>Tavsif (ixtiyoriy)</li>
+            </ul>
+        </div>
+        
+        <div class="feature">
+            <h3>❌ Faqat Xato Javoblar</h3>
+            <p><strong>Natijada faqat noto'g'ri javoblar ko'rsatiladi!</strong></p>
+            <div class="error-review">
+                <h4>Savol 8: O'zbekistonda nechta viloyat bor? ❌ Noto'g'ri</h4>
+                <p><strong>Sizning javobingiz:</strong> A) 12</p>
+                <p><strong>To'g'ri javob:</strong> C) 14</p>
+            </div>
+            <p style="color: #28a745; margin-top: 15px;">✅ Agar barcha javoblar to'g'ri bo'lsa: "🎉 Barcha javoblar to'g'ri! Ajoyib natija!"</p>
+        </div>
+    </div>
+
+    <div class="demo-box">
+        <h2>🎯 Qanday Ishlaydi:</h2>
+        <ol style="line-height: 2;">
+            <li><strong>Test yaratish:</strong> XLSX fayl yuklang → Fan/Mavzu → Test nomi → Saqlash</li>
+            <li><strong>Test ulashish:</strong> Link tugmasini bosing → Avtomatik nusxalanadi</li>
+            <li><strong>Test yechish:</strong> Link ochish → Ism kiritish → Reyting ko'rish → Test boshlash</li>
+            <li><strong>Natija:</strong> Ball → <strong>REYTING JADVALI</strong> → Faqat noto'g'ri javoblar tahlili</li>
+        </ol>
+    </div>
+
+    <div class="demo-box" style="text-align: center;">
+        <h2>🚀 Hozir Sinab Ko'ring!</h2>
+        <a href="index.html" class="btn">Test Tizimini Ochish</a>
+    </div>
+</body>
+</html>

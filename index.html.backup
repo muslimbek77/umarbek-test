@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Test Tizimi - Abdurayimov Umarbek</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Online Test Tizimi</h1>
+            <p>Abdurayimov Umarbek Abdushukur o'g'li - 503 Guruh</p>
+        </div>
+
+        <div class="content">
+            <!-- Saqlangan testlar -->
+            <div id="savedTestsSection" class="saved-tests-section" style="display: none;">
+                <h3>💾 Saqlangan Testlar</h3>
+                <div id="savedTestsList"></div>
+            </div>
+
+            <!-- Fayl yuklash bo'limi -->
+            <div id="uploadSection" class="upload-section">
+                <h2>📂 XLSX Fayl orqali Test Yuklash</h2>
+                <div class="info-box">
+                    <h3>XLSX fayl formati:</h3>
+                    <ul>
+                        <li><strong>A ustuni:</strong> Savol matni</li>
+                        <li><strong>B ustuni:</strong> Variant A</li>
+                        <li><strong>C ustuni:</strong> Variant B</li>
+                        <li><strong>D ustuni:</strong> Variant C</li>
+                        <li><strong>E ustuni:</strong> Variant D</li>
+                        <li><strong>F ustuni:</strong> To'g'ri javob (A, B, C yoki D)</li>
+                    </ul>
+                    <button class="download-sample-btn" onclick="downloadSample()">📥 Namuna Faylni Yuklab Olish</button>
+                </div>
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" onchange="handleFileUpload(event)">
+                    <label for="fileInput" class="file-input-label">📁 Fayl Tanlash</label>
+                </div>
+                <div id="fileName" class="file-name"></div>
+            </div>
+
+            <!-- Qo'lda savol qo'shish bo'limi -->
+            <div id="manualSection" class="manual-section">
+                <h2>✍️ Qo'lda Savol Qo'shish</h2>
+                <div id="manualQuestions"></div>
+                <button class="add-question-btn" onclick="addQuestionInput()">➕ Yangi Savol Qo'shish</button>
+                <br><br>
+                
+                <!-- Testni saqlash va ulashish -->
+                <div class="share-section" id="shareSection" style="display: none;">
+                    <h3>🔗 Testni Saqlash va Ulashish</h3>
+                    <input type="text" id="testName" placeholder="Test nomini kiriting..." 
+                           style="width: 100%; padding: 12px; border: 2px solid #2196F3; border-radius: 8px; margin-bottom: 10px;">
+                    <button class="save-test-btn" onclick="saveTest()">💾 Testni Saqlash</button>
+                    <div id="shareLinkContainer" style="display: none;">
+                        <p style="margin-top: 15px; color: #666;">Bu linkni nusxalab boshqalar bilan ulashing:</p>
+                        <div class="share-link-container">
+                            <input type="text" id="shareLink" class="share-link-input" readonly>
+                            <button class="copy-btn" onclick="copyShareLink()">📋 Nusxalash</button>
+                        </div>
+                        <div id="copySuccess" class="success-message">✅ Link nusxalandi!</div>
+                    </div>
+                </div>
+                
+                <br>
+                <button class="start-test-btn" onclick="startTest()">🚀 Testni Boshlash</button>
+            </div>
+
+            <!-- Test bo'limi -->
+            <div id="testSection" class="test-section">
+                <div id="timer" class="timer"></div>
+                <div id="questionContainer"></div>
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" onclick="previousQuestion()">⬅️ Oldingi</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Keyingi ➡️</button>
+                    <button class="submit-test-btn" id="submitBtn" onclick="submitTest()" style="display: none;">✅ Testni Yakunlash</button>
+                </div>
+            </div>
+
+            <!-- Natijalar bo'limi -->
+            <div id="resultsSection" class="results-section">
+                <h2>🎉 Test Yakunlandi!</h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <div class="score-details" id="scoreDetails"></div>
+                <div id="reviewContainer"></div>
+                <button class="restart-btn" onclick="restartTest()">🔄 Qaytadan Boshlash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px dashed #667eea;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f1f5;
+        }
+
+        .upload-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .file-name {
+            margin-top: 15px;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .manual-section {
+            margin-bottom: 30px;
+        }
+
+        .manual-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .question-input-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .question-input-group input,
+        .question-input-group textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .question-input-group input:focus,
+        .question-input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .question-input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .add-question-btn,
+        .start-test-btn,
+        .submit-test-btn,
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-question-btn:hover,
+        .start-test-btn:hover,
+        .submit-test-btn:hover,
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .test-section {
+            display: none;
+        }
+
+        .test-section.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            background: #6c757d;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .score-display {
+            font-size: 3em;
+            color: #667eea;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .score-details p {
+            font-size: 1.2em;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .question-review {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .question-review h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .answer-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .answer-status.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .answer-status.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            color: #dc3545;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .share-section {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .share-section h3 {
+            color: #2196F3;
+            margin-bottom: 15px;
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .share-link-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            font-size: 0.9em;
+            background: white;
+        }
+
+        .copy-btn,
+        .save-test-btn {
+            background: #2196F3;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover,
+        .save-test-btn:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .success-message {
+            color: #28a745;
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .saved-tests-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .saved-tests-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .saved-test-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .saved-test-info {
+            flex: 1;
+        }
+
+        .saved-test-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .saved-test-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .load-test-btn,
+        .delete-test-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .load-test-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .load-test-btn:hover {
+            background: #218838;
+        }
+
+        .delete-test-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .delete-test-btn:hover {
+            background: #c82333;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Online Test Tizimi</h1>
+            <p>Abdurayimov Umarbek Abdushukur o'g'li - 503 Guruh</p>
+        </div>
+
+        <div class="content">
+            <!-- Saqlangan testlar -->
+            <div id="savedTestsSection" class="saved-tests-section" style="display: none;">
+                <h3>💾 Saqlangan Testlar</h3>
+                <div id="savedTestsList"></div>
+            </div>
+
+            <!-- Fayl yuklash bo'limi -->
+            <div id="uploadSection" class="upload-section">
+                <h2>📂 XLSX Fayl orqali Test Yuklash</h2>
+                <div class="info-box">
+                    <h3>XLSX fayl formati:</h3>
+                    <ul>
+                        <li><strong>A ustuni:</strong> Savol matni</li>
+                        <li><strong>B ustuni:</strong> Variant A</li>
+                        <li><strong>C ustuni:</strong> Variant B</li>
+                        <li><strong>D ustuni:</strong> Variant C</li>
+                        <li><strong>E ustuni:</strong> Variant D</li>
+                        <li><strong>F ustuni:</strong> To'g'ri javob (A, B, C yoki D)</li>
+                    </ul>
+                    <button class="download-sample-btn" onclick="downloadSample()">📥 Namuna Faylni Yuklab Olish</button>
+                </div>
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" onchange="handleFileUpload(event)">
+                    <label for="fileInput" class="file-input-label">📁 Fayl Tanlash</label>
+                </div>
+                <div id="fileName" class="file-name"></div>
+            </div>
+
+            <!-- Qo'lda savol qo'shish bo'limi -->
+            <div id="manualSection" class="manual-section">
+                <h2>✍️ Qo'lda Savol Qo'shish</h2>
+                <div id="manualQuestions"></div>
+                <button class="add-question-btn" onclick="addQuestionInput()">➕ Yangi Savol Qo'shish</button>
+                <br><br>
+                
+                <!-- Testni saqlash va ulashish -->
+                <div class="share-section" id="shareSection" style="display: none;">
+                    <h3>🔗 Testni Saqlash va Ulashish</h3>
+                    <input type="text" id="testName" placeholder="Test nomini kiriting..." 
+                           style="width: 100%; padding: 12px; border: 2px solid #2196F3; border-radius: 8px; margin-bottom: 10px;">
+                    <button class="save-test-btn" onclick="saveTest()">💾 Testni Saqlash</button>
+                    <div id="shareLinkContainer" style="display: none;">
+                        <p style="margin-top: 15px; color: #666;">Bu linkni nusxalab boshqalar bilan ulashing:</p>
+                        <div class="share-link-container">
+                            <input type="text" id="shareLink" class="share-link-input" readonly>
+                            <button class="copy-btn" onclick="copyShareLink()">📋 Nusxalash</button>
+                        </div>
+                        <div id="copySuccess" class="success-message">✅ Link nusxalandi!</div>
+                    </div>
+                </div>
+                
+                <br>
+                <button class="start-test-btn" onclick="startTest()">🚀 Testni Boshlash</button>
+            </div>
+
+            <!-- Test bo'limi -->
+            <div id="testSection" class="test-section">
+                <div id="timer" class="timer"></div>
+                <div id="questionContainer"></div>
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" onclick="previousQuestion()">⬅️ Oldingi</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Keyingi ➡️</button>
+                    <button class="submit-test-btn" id="submitBtn" onclick="submitTest()" style="display: none;">✅ Testni Yakunlash</button>
+                </div>
+            </div>
+
+            <!-- Natijalar bo'limi -->
+            <div id="resultsSection" class="results-section">
+                <h2>🎉 Test Yakunlandi!</h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <div class="score-details" id="scoreDetails"></div>
+                <div id="reviewContainer"></div>
+                <button class="restart-btn" onclick="restartTest()">🔄 Qaytadan Boshlash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timerInterval;
+        let timeLeft = 0;
+        let currentTestId = null;
+
+        // Sahifa yuklanganda URL dan test yuklaymiz
+        window.onload = function() {
+            loadSavedTests();
+            checkURLForTest();
+            addQuestionInput();
+        };
+
+        // URL dan test yuklash
+        function checkURLForTest() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const testId = urlParams.get('test');
+            
+            if (testId) {
+                loadTestById(testId);
+            }
+        }
+
+        // Saqlangan testlarni ko'rsatish
+        function loadSavedTests() {
+            const savedTests = JSON.parse(localStorage.getItem('savedTests') || '[]');
+            const section = document.getElementById('savedTestsSection');
+            const list = document.getElementById('savedTestsList');
+            
+            if (savedTests.length > 0) {
+                section.style.display = 'block';
+                list.innerHTML = savedTests.map(test => `
+                    <div class="saved-test-item">
+                        <div class="saved-test-info">
+                            <h4>${test.name}</h4>
+                            <p>${test.questions.length} ta savol • ${new Date(test.date).toLocaleDateString('uz-UZ')}</p>
+                        </div>
+                        <div>
+                            <button class="load-test-btn" onclick="loadTestById('${test.id}')">📂 Yuklash</button>
+                            <button class="delete-test-btn" onclick="deleteTest('${test.id}')">🗑️ O'chirish</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        // Test ID orqali yuklash
+        function loadTestById(testId) {
+            const savedTests = JSON.parse(localStorage.getItem('savedTests') || '[]');
+            const test = savedTests.find(t => t.id === testId);
+            
+            if (test) {
+                questions = test.questions;
+                currentTestId = testId;
+                alert(`✅ "${test.name}" testi yuklandi! ${questions.length} ta savol mavjud.`);
+                document.getElementById('uploadSection').style.display = 'none';
+                document.getElementById('manualSection').style.display = 'none';
+                
+                // Test boshlash tugmasini ko'rsatish
+                const startSection = document.createElement('div');
+                startSection.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <h2 style="color: #667eea; margin-bottom: 20px;">📝 ${test.name}</h2>
+                        <p style="font-size: 1.2em; margin-bottom: 30px;">Jami savollar: ${questions.length}</p>
+                        <button class="start-test-btn" onclick="startTest()">🚀 Testni Boshlash</button>
+                    </div>
+                `;
+                document.querySelector('.content').appendChild(startSection);
+            }
+        }
+
+        // Testni o'chirish
+        function deleteTest(testId) {
+            if (confirm('Rostdan ham bu testni o\'chirmoqchimisiz?')) {
+                let savedTests = JSON.parse(localStorage.getItem('savedTests') || '[]');
+                savedTests = savedTests.filter(t => t.id !== testId);
+                localStorage.setItem('savedTests', JSON.stringify(savedTests));
+                loadSavedTests();
+                alert('✅ Test o\'chirildi!');
+            }
+        }
+
+        // Testni saqlash
+        function saveTest() {
+            if (!collectManualQuestions()) {
+                alert('❌ Iltimos, kamida bitta savol kiriting!');
+                return;
+            }
+
+            const testName = document.getElementById('testName').value.trim();
+            if (!testName) {
+                alert('❌ Iltimos, test nomini kiriting!');
+                return;
+            }
+
+            const testId = 'test_' + Date.now();
+            const testData = {
+                id: testId,
+                name: testName,
+                questions: questions,
+                date: new Date().toISOString()
+            };
+
+            // LocalStorage ga saqlash
+            const savedTests = JSON.parse(localStorage.getItem('savedTests') || '[]');
+            savedTests.push(testData);
+            localStorage.setItem('savedTests', JSON.stringify(savedTests));
+
+            // Ulashish linkini yaratish
+            const shareUrl = window.location.origin + window.location.pathname + '?test=' + testId;
+            document.getElementById('shareLink').value = shareUrl;
+            document.getElementById('shareLinkContainer').style.display = 'block';
+            
+            currentTestId = testId;
+            loadSavedTests();
+            alert('✅ Test muvaffaqiyatli saqlandi!');
+        }
+
+        // Linkni nusxalash
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            shareLink.setSelectionRange(0, 99999);
+            
+            navigator.clipboard.writeText(shareLink.value).then(() => {
+                const successMsg = document.getElementById('copySuccess');
+                successMsg.style.display = 'block';
+                setTimeout(() => {
+                    successMsg.style.display = 'none';
+                }, 3000);
+            });
+        }
+
+        // XLSX faylni yuklash va o'qish
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileName').textContent = `✅ Yuklangan fayl: ${file.name}`;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                questions = [];
+                for (let i = 1; i < jsonData.length; i++) {
+                    const row = jsonData[i];
+                    if (row[0]) {
+                        questions.push({
+                            question: row[0],
+                            options: [
+                                row[1] || '',
+                                row[2] || '',
+                                row[3] || '',
+                                row[4] || ''
+                            ],
+                            correct: row[5] ? row[5].toString().toUpperCase() : 'A'
+                        });
+                    }
+                }
+
+                if (questions.length > 0) {
+                    alert(`✅ ${questions.length} ta savol muvaffaqiyatli yuklandi!`);
+                    document.getElementById('manualSection').style.display = 'none';
+                } else {
+                    alert('❌ Faylda savollar topilmadi. Iltimos, fayl formatini tekshiring.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Qo'lda savol qo'shish uchun input maydonini yaratish
+        function addQuestionInput() {
+            const container = document.getElementById('manualQuestions');
+            const questionNum = container.children.length + 1;
+            
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-input-group';
+            questionDiv.innerHTML = `
+                <h3>Savol ${questionNum}</h3>
+                <textarea placeholder="Savol matnini kiriting..." id="q${questionNum}"></textarea>
+                <div class="options-grid">
+                    <input type="text" placeholder="A) variant" id="q${questionNum}a">
+                    <input type="text" placeholder="B) variant" id="q${questionNum}b">
+                    <input type="text" placeholder="C) variant" id="q${questionNum}c">
+                    <input type="text" placeholder="D) variant" id="q${questionNum}d">
+                </div>
+                <select id="q${questionNum}correct" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    <option value="A">A - To'g'ri javob</option>
+                    <option value="B">B - To'g'ri javob</option>
+                    <option value="C">C - To'g'ri javob</option>
+                    <option value="D">D - To'g'ri javob</option>
+                </select>
+            `;
+            container.appendChild(questionDiv);
+        }
+
+        // Qo'lda kiritilgan savollarni yig'ish
+        function collectManualQuestions() {
+            const container = document.getElementById('manualQuestions');
+            const questionDivs = container.children;
+            questions = [];
+
+            for (let i = 1; i <= questionDivs.length; i++) {
+                const questionText = document.getElementById(`q${i}`).value.trim();
+                const optionA = document.getElementById(`q${i}a`).value.trim();
+                const optionB = document.getElementById(`q${i}b`).value.trim();
+                const optionC = document.getElementById(`q${i}c`).value.trim();
+                const optionD = document.getElementById(`q${i}d`).value.trim();
+                const correct = document.getElementById(`q${i}correct`).value;
+
+                if (questionText && optionA && optionB && optionC && optionD) {
+                    questions.push({
+                        question: questionText,
+                        options: [optionA, optionB, optionC, optionD],
+                        correct: correct
+                    });
+                }
+            }
+
+            // Agar savollar kiritilgan bo'lsa, ulashish bo'limini ko'rsatish
+            if (questions.length > 0) {
+                document.getElementById('shareSection').style.display = 'block';
+            }
+
+            return questions.length > 0;
+        }
+
+        // Testni boshlash
+        function startTest() {
+            if (questions.length === 0) {
+                if (!collectManualQuestions()) {
+                    alert('❌ Iltimos, kamida bitta savol kiriting yoki XLSX fayl yuklang!');
+                    return;
+                }
+            }
+
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestionIndex = 0;
+            timeLeft = questions.length * 60; // Har bir savol uchun 1 daqiqa
+
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('manualSection').style.display = 'none';
+            document.getElementById('testSection').classList.add('active');
+
+            startTimer();
+            displayQuestion();
+        }
+
+        // Taymer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `⏱️ Qolgan vaqt: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        // Savolni ko'rsatish
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span>Savol ${currentQuestionIndex + 1} / ${questions.length}</span>
+                        <span>${Math.round(((currentQuestionIndex + 1) / questions.length) * 100)}% bajarildi</span>
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option ${userAnswers[currentQuestionIndex] === String.fromCharCode(65 + index) ? 'selected' : ''}" 
+                                 onclick="selectOption('${String.fromCharCode(65 + index)}')">
+                                <input type="radio" name="answer" value="${String.fromCharCode(65 + index)}" 
+                                       ${userAnswers[currentQuestionIndex] === String.fromCharCode(65 + index) ? 'checked' : ''}>
+                                <span>${String.fromCharCode(65 + index)}) ${option}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Tugmalarni boshqarish
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'block';
+            document.getElementById('submitBtn').style.display = currentQuestionIndex === questions.length - 1 ? 'block' : 'none';
+        }
+
+        // Javobni tanlash
+        function selectOption(option) {
+            userAnswers[currentQuestionIndex] = option;
+            displayQuestion();
+        }
+
+        // Keyingi savol
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        // Oldingi savol
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        // Testni yakunlash
+        function submitTest() {
+            clearInterval(timerInterval);
+
+            let correctCount = 0;
+            const results = questions.map((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                if (isCorrect) correctCount++;
+                return {
+                    question: q.question,
+                    userAnswer: userAnswers[index] || 'Javob berilmagan',
+                    correctAnswer: q.correct,
+                    isCorrect: isCorrect
+                };
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+
+            document.getElementById('testSection').classList.remove('active');
+            document.getElementById('resultsSection').classList.add('active');
+
+            document.getElementById('scoreDisplay').textContent = `${score}%`;
+            document.getElementById('scoreDetails').innerHTML = `
+                <p class="correct">✅ To'g'ri javoblar: ${correctCount}</p>
+                <p class="incorrect">❌ Noto'g'ri javoblar: ${questions.length - correctCount}</p>
+                <p>📊 Jami savollar: ${questions.length}</p>
+            `;
+
+            const reviewContainer = document.getElementById('reviewContainer');
+            reviewContainer.innerHTML = '<h2>📋 Batafsil Ko\'rib Chiqish</h2>';
+            results.forEach((result, index) => {
+                reviewContainer.innerHTML += `
+                    <div class="question-review">
+                        <h4>Savol ${index + 1}: ${result.question}
+                            <span class="answer-status ${result.isCorrect ? 'correct' : 'incorrect'}">
+                                ${result.isCorrect ? '✅ To\'g\'ri' : '❌ Noto\'g\'ri'}
+                            </span>
+                        </h4>
+                        <p><strong>Sizning javobingiz:</strong> ${result.userAnswer}</p>
+                        <p><strong>To'g'ri javob:</strong> ${result.correctAnswer}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // Testni qaytadan boshlash
+        function restartTest() {
+            questions = [];
+            userAnswers = [];
+            currentQuestionIndex = 0;
+            timeLeft = 0;
+            currentTestId = null;
+
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('manualSection').style.display = 'block';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('manualQuestions').innerHTML = '';
+            document.getElementById('shareSection').style.display = 'none';
+            document.getElementById('shareLinkContainer').style.display = 'none';
+            document.getElementById('testName').value = '';
+            
+            // Qo'shimcha bo'limlarni o'chirish
+            const extraSections = document.querySelectorAll('.content > div:not(#savedTestsSection):not(#uploadSection):not(#manualSection):not(#testSection):not(#resultsSection)');
+            extraSections.forEach(section => section.remove());
+            
+            loadSavedTests();
+            addQuestionInput();
+        }
+
+        // Sahifa yuklanganda bitta savol inputini qo'shish
+        // window.onload funksiyasi yuqorida qayta yozilgan
+    
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

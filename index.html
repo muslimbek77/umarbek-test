@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Test Tizimi - Abdurayimov Umarbek</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Online Test Tizimi</h1>
+            <p>Abdurayimov Umarbek Abdushukur o'g'li - 503 Guruh</p>
+        </div>
+
+        <div class="content">
+            <!-- Saqlangan testlar -->
+            <div id="savedTestsSection" class="saved-tests-section" style="display: none;">
+                <h3>💾 Saqlangan Testlar</h3>
+                <div id="savedTestsList"></div>
+            </div>
+
+            <!-- Fayl yuklash bo'limi -->
+            <div id="uploadSection" class="upload-section">
+                <h2>📂 XLSX Fayl orqali Test Yuklash</h2>
+                <div class="info-box">
+                    <h3>XLSX fayl formati:</h3>
+                    <ul>
+                        <li><strong>A ustuni:</strong> Savol matni</li>
+                        <li><strong>B ustuni:</strong> Variant A</li>
+                        <li><strong>C ustuni:</strong> Variant B</li>
+                        <li><strong>D ustuni:</strong> Variant C</li>
+                        <li><strong>E ustuni:</strong> Variant D</li>
+                        <li><strong>F ustuni:</strong> To'g'ri javob (A, B, C yoki D)</li>
+                    </ul>
+                    <button class="download-sample-btn" onclick="downloadSample()">📥 Namuna Faylni Yuklab Olish</button>
+                </div>
+                
+                <!-- Test ma'lumotlari -->
+                <div class="test-info-section" id="testInfoSection" style="display: none;">
+                    <h3>📝 Test Ma'lumotlari</h3>
+                    <input type="text" id="testSubject" placeholder="Fan/Mavzu (masalan: Matematika)" 
+                           style="width: 100%; padding: 12px; border: 2px solid #667eea; border-radius: 8px; margin-bottom: 10px;">
+                    <input type="text" id="testTitle" placeholder="Test nomi (masalan: Algebra - 10 savol)" 
+                           style="width: 100%; padding: 12px; border: 2px solid #667eea; border-radius: 8px; margin-bottom: 10px;">
+                    <textarea id="testDescription" placeholder="Test haqida qisqacha ma'lumot..." 
+                              style="width: 100%; padding: 12px; border: 2px solid #667eea; border-radius: 8px; min-height: 80px; margin-bottom: 10px;"></textarea>
+                </div>
+                
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" onchange="handleFileUpload(event)">
+                    <label for="fileInput" class="file-input-label">📁 Fayl Tanlash</label>
+                </div>
+                <div id="fileName" class="file-name"></div>
+                
+                <!-- Yuklab olinganidan keyin ulashish -->
+                <div id="uploadedShareSection" style="display: none; margin-top: 20px;">
+                    <button class="save-test-btn" onclick="saveAndShareUploadedTest()">💾 Testni Saqlash va Ulashish</button>
+                </div>
+            </div>
+
+            <!-- Qo'lda savol qo'shish bo'limi -->
+            <div id="manualSection" class="manual-section">
+                <h2>✍️ Qo'lda Savol Qo'shish</h2>
+                <div id="manualQuestions"></div>
+                <button class="add-question-btn" onclick="addQuestionInput()">➕ Yangi Savol Qo'shish</button>
+                <br><br>
+                
+                <!-- Testni saqlash va ulashish -->
+                <div class="share-section" id="shareSection" style="display: none;">
+                    <h3>🔗 Testni Saqlash va Ulashish</h3>
+                    <input type="text" id="testName" placeholder="Test nomini kiriting..." 
+                           style="width: 100%; padding: 12px; border: 2px solid #2196F3; border-radius: 8px; margin-bottom: 10px;">
+                    <button class="save-test-btn" onclick="saveTest()">💾 Testni Saqlash</button>
+                    <div id="shareLinkContainer" style="display: none;">
+                        <p style="margin-top: 15px; color: #666;">Bu linkni nusxalab boshqalar bilan ulashing:</p>
+                        <div class="share-link-container">
+                            <input type="text" id="shareLink" class="share-link-input" readonly>
+                            <button class="copy-btn" onclick="copyShareLink()">📋 Nusxalash</button>
+                        </div>
+                        <div id="copySuccess" class="success-message">✅ Link nusxalandi!</div>
+                    </div>
+                </div>
+                
+                <br>
+                <button class="start-test-btn" onclick="startTest()">🚀 Testni Boshlash</button>
+            </div>
+
+            <!-- Test bo'limi -->
+            <div id="testSection" class="test-section">
+                <div id="timer" class="timer"></div>
+                <div id="questionContainer"></div>
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" onclick="previousQuestion()">⬅️ Oldingi</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Keyingi ➡️</button>
+                    <button class="submit-test-btn" id="submitBtn" onclick="submitTest()" style="display: none;">✅ Testni Yakunlash</button>
+                </div>
+            </div>
+
+            <!-- Natijalar bo'limi -->
+            <div id="resultsSection" class="results-section">
+                <h2>🎉 Test Yakunlandi!</h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <div class="score-details" id="scoreDetails"></div>
+                
+                <!-- Reyting jadvali (yuqoriga) -->
+                <div id="leaderboardSection" class="leaderboard-section" style="display: none;">
+                    <h3>🏆 Reyting Jadvali</h3>
+                    <div id="leaderboardList"></div>
+                </div>
+                
+                <!-- Noto'g'ri javoblar tahlili -->
+                <div id="reviewContainer"></div>
+                
+                <button class="restart-btn" onclick="restartTest()">🔄 Qaytadan Boshlash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
